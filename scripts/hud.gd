@@ -139,6 +139,16 @@ func set_menu(menu: int, tab: int = 0, pressed: bool = false) -> void :
 	Signals.menu_set.emit(cur_menu, tab)
 
 
+# MenuButtons is moved under a ScrollContainer by the mobile layout, so look it
+# up here instead of hard-coding the desktop node path.
+func _menu_buttons() -> Control:
+	var windows_panel: Control = $Main / MainContainer / Overlay / BottomButtons / WindowsButtons
+	var scroller: Node = windows_panel.get_node_or_null("MobileScroll")
+	if scroller != null:
+		return scroller.get_node("MenuButtons")
+	return windows_panel.get_node("MenuButtons")
+
+
 func update_buttons() -> void :
 	for i: String in progress_buttons:
 		var button: Button = $Main / MainContainer / Overlay / ProgressButtons / Container.get_node(i)
@@ -146,7 +156,7 @@ func update_buttons() -> void :
 	for i: String in extras_buttons:
 		var button: Button = $Main / MainContainer / Overlay / ExtrasButtons / Container.get_node(i)
 		button.button_pressed = $Main / MainContainer / Overlay / Menus.open and $Main / MainContainer / Overlay / Menus.cur_tab == extras_buttons[i]
-	for i: Button in $Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons.get_children():
+	for i: Button in _menu_buttons().get_children():
 		i.button_pressed = $Main / MainContainer / Overlay / WindowsMenu.open and windows_buttons[i.name] == $Main / MainContainer / Overlay / WindowsMenu.cur_category
 	$Main / MainContainer / Overlay / BottomButtons / SchematicsButton / Schematics.button_pressed = $Main / MainContainer / Overlay / SchematicsMenu.open
 
@@ -177,11 +187,11 @@ func update_unlockables() -> void :
 			tween.tween_property(get_node(i), "modulate", Color(1, 1, 1), 1)
 		get_node(i).visible = new_visible
 
-	$Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / CPU.disabled = !Globals.unlocks["upgrade.processor"]
-	$Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / GPU.disabled = !Globals.unlocks["upgrade.gpu"]
-	$Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / Research.disabled = !Globals.unlocks["upgrade.research"]
-	$Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / Hacking.visible = Globals.unlocks["research.hacking"]
-	$Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / Coding.visible = Globals.unlocks["research.coding"]
+	_menu_buttons().get_node("CPU").disabled = !Globals.unlocks["upgrade.processor"]
+	_menu_buttons().get_node("GPU").disabled = !Globals.unlocks["upgrade.gpu"]
+	_menu_buttons().get_node("Research").disabled = !Globals.unlocks["upgrade.research"]
+	_menu_buttons().get_node("Hacking").visible = Globals.unlocks["research.hacking"]
+	_menu_buttons().get_node("Coding").visible = Globals.unlocks["research.coding"]
 	$Main / MainContainer / Overlay / ProgressButtons.visible = Globals.money_level >= 3
 	$Main / MainContainer / Overlay / ScreenButtons.visible = Globals.money_level >= 9
 	$Main / MainContainer / Overlay / BottomButtons / SchematicsButton.visible = Globals.money_level >= 6
@@ -189,13 +199,13 @@ func update_unlockables() -> void :
 	$Main / MainContainer / Overlay / TopLeftContainer / StoragePanel.visible = Globals.unlocks["upgrade.server"]
 
 	if Globals.tutorial_done:
-		$Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / Network.disabled = false
-		$Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / Utilities.disabled = false
+		_menu_buttons().get_node("Network").disabled = false
+		_menu_buttons().get_node("Utilities").disabled = false
 	else:
 		var step_network: Array[int] = [Utils.tutorial_steps.OPEN_MENU]
 		var step_utils: Array[int] = [Utils.tutorial_steps.OPEN_MENU2]
-		$Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / Network.disabled = !step_network.has(Globals.tutorial_step)
-		$Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / Utilities.disabled = !step_utils.has(Globals.tutorial_step)
+		_menu_buttons().get_node("Network").disabled = !step_network.has(Globals.tutorial_step)
+		_menu_buttons().get_node("Utilities").disabled = !step_utils.has(Globals.tutorial_step)
 
 
 func update_safe_area() -> void :
@@ -430,10 +440,10 @@ func update_claimables() -> void :
 func update_tutorial() -> void :
 	if Globals.tutorial_step == Utils.tutorial_steps.OPEN_MENU:
 		Signals.desktop_point_to.emit(null)
-		Signals.interface_point_to.emit($Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / Network)
+		Signals.interface_point_to.emit(_menu_buttons().get_node("Network"))
 	elif Globals.tutorial_step == Utils.tutorial_steps.OPEN_MENU2:
 		Signals.desktop_point_to.emit(null)
-		Signals.interface_point_to.emit($Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / Utilities)
+		Signals.interface_point_to.emit(_menu_buttons().get_node("Utilities"))
 
 
 func check_new_windows() -> void :
