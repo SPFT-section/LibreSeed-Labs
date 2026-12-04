@@ -11,3 +11,9 @@
 - Converted side menus and the window category chooser into phone-sized sheets.
 - Re-applies layout after viewport changes and device rotation.
 - Desktop layout path remains unchanged.
+
+## 1.0.11 — Mobile UX bug fixes
+- Fixed the mobile tools toolbar sizing: its width now accounts for all four controls instead of reserving room for only two.
+- Added enough vertical space for toolbar and selection-action panel padding so touch controls are not clipped.
+- Explicitly clips the horizontally scrolling navigation rail and gives it a stable touch height.
+- Kept the desktop layout path unchanged; mobile layout continues to recalculate on viewport changes and rotation.

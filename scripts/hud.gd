@@ -284,6 +284,7 @@ func _apply_mobile_layout() -> void:
 		scroller.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroller.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroller.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		scroller.clip_contents = true
 		windows_panel.remove_child(menu_buttons)
 		windows_panel.add_child(scroller)
 		scroller.add_child(menu_buttons)
@@ -308,6 +309,7 @@ func _apply_mobile_layout() -> void:
 	bottom.add_theme_constant_override("separation", 6)
 	windows_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	windows_panel.custom_minimum_size = Vector2(0, button_size + 8)
+	scroller.custom_minimum_size = Vector2(0, button_size + 4)
 	var schematics: Button = bottom.get_node("SchematicsButton/Schematics")
 	schematics.custom_minimum_size = Vector2(button_size, button_size)
 
@@ -317,16 +319,24 @@ func _apply_mobile_layout() -> void:
 	tools.anchor_right = 0.5
 	tools.anchor_top = 1.0
 	tools.anchor_bottom = 1.0
-	tools.offset_left = -((button_size + gap) * 2.0 + 12.0) / 2.0
-	tools.offset_right = ((button_size + gap) * 2.0 + 12.0) / 2.0
-	tools.offset_top = -button_size - 82.0
-	tools.offset_bottom = -button_size - 18.0
 	var tool_row: Control = tools.get_node("Tools")
 	tool_row.add_theme_constant_override("separation", gap)
+	var tool_count: int = 0
 	for item in tool_row.get_children():
 		if item is Button:
+			tool_count += 1
 			item.custom_minimum_size = Vector2(button_size, button_size)
 			item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# The previous layout reserved space for only two tools even though the
+	# toolbar contains four. That clipped the right-hand controls on phones.
+	var tool_width: float = minf(w - side * 2.0, tool_count * button_size + maxi(tool_count - 1, 0) * gap + 20.0)
+	var tool_height: float = button_size + 18.0
+	tools.offset_left = -tool_width / 2.0
+	tools.offset_right = tool_width / 2.0
+	tools.offset_top = -button_size - 24.0 - tool_height
+	tools.offset_bottom = -button_size - 24.0
+	tools.custom_minimum_size = Vector2(tool_width, tool_height)
+	tool_row.custom_minimum_size = Vector2(0, button_size)
 
 	# Selection actions become a full-width action strip with thumb-sized buttons.
 	var options: Control = overlay.get_node("OptionsBar")
@@ -336,8 +346,9 @@ func _apply_mobile_layout() -> void:
 	options.anchor_bottom = 1.0
 	options.offset_left = side
 	options.offset_right = -side
-	options.offset_top = -button_size - 12.0
+	options.offset_top = -button_size - 20.0
 	options.offset_bottom = -8.0
+	options.custom_minimum_size = Vector2(0, button_size + 12.0)
 	var option_row: Control = options.get_node("WindowOptions")
 	option_row.add_theme_constant_override("separation", gap)
 	for item in option_row.get_children():
