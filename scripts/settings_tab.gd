@@ -1,7 +1,7 @@
 extends VBoxContainer
 
 const language_buttons: Dictionary = {"en": "English", "zh": "TrChinese", "es": "Spanish", "fr": "French", 
-"de": "German", "pt": "Portuguese", "id": "Indonesian", "ja": "Japanese", "ko": "Korean", "pl": "Polish"}
+"de": "German", "pt": "Portuguese", "id": "Indonesian", "ja": "Japanese", "ko": "Korean", "pl": "Polish", "th": "Thai"}
 
 var initialized: bool
 
@@ -31,7 +31,17 @@ func _ready() -> void :
 	$TabContainer / Preferences / MarginContainer / SettingsContainer / MuteBGM / CheckButton.button_pressed = Data.mute_bgm
 	$TabContainer / Preferences / MarginContainer / SettingsContainer / VolumeBGM / HSlider.value = Data.volume_bgm
 
-	for i: Button in $TabContainer / Preferences / MarginContainer / SettingsContainer / Language / ScrollContainer / MarginContainer / LanguageContainer.get_children():
+	var language_container: HBoxContainer = $TabContainer / Preferences / MarginContainer / SettingsContainer / Language / ScrollContainer / MarginContainer / LanguageContainer
+	if language_container.get_node_or_null("Thai") == null:
+		var thai_button: Button = Button.new()
+		thai_button.name = "Thai"
+		thai_button.custom_minimum_size = Vector2(0, 80)
+		thai_button.theme_type_variation = &"TabButton"
+		thai_button.toggle_mode = true
+		thai_button.text = "ไทย"
+		thai_button.set_meta("language", "th")
+		language_container.add_child(thai_button)
+	for i: Button in language_container.get_children():
 		i.pressed.connect(_on_language_button_pressed.bind(i.get_meta("language")))
 
 	update_settings_label()

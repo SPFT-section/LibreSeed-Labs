@@ -60,7 +60,7 @@ func update_upgrade() -> void :
 
     if valid:
         upgrade = upgrades[code.resource]
-        $PanelContainer / MainContainer / Upgrade / Info / Name.text = Data.upgrades[upgrade].name
+        $PanelContainer / MainContainer / Upgrade / Info / Name.text = tr(Data.upgrades[upgrade].name)
         $PanelContainer / MainContainer / Points / ResourceButton / Icon.texture = load("res://textures/icons/" + Data.upgrades[upgrade].icon + ".png")
 
         match upgrade:

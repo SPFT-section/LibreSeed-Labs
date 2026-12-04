@@ -34,12 +34,12 @@ func update_all() -> void :
 
     cost = Data.perks[name].cost * pow(10, Data.perks[name].cost_e) * pow(Data.perks[name].cost_inc, level)
 
-    $InfoContainer / Name.text = Data.perks[name].name
+    $InfoContainer / Name.text = tr(Data.perks[name].name)
     if max_level == 0:
         $IconPanel / Count.text = "[" + str(level) + "+]"
     else:
         $IconPanel / Count.text = "[" + str(level) + "/" + str(max_level) + "]"
-    $InfoContainer / Description.text = Data.perks[name].description
+    $InfoContainer / Description.text = tr(Data.perks[name].description)
     $IconPanel / Icon.texture = load("res://textures/icons/" + Data.perks[name].icon + ".png")
 
     $Purchase.visible = !maxed

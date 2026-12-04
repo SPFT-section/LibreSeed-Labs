@@ -33,7 +33,7 @@ func update_all() -> void :
 
     cost = Data.milestones[name].cost * (10 ** Data.milestones[name].cost_e) * (Data.milestones[name].cost_inc ** (level + q_level))
 
-    $InfoContainer / NameContainer / Name.text = Data.milestones[name].name
+    $InfoContainer / NameContainer / Name.text = tr(Data.milestones[name].name)
     if max_level == 0:
         $InfoContainer / NameContainer / Count.text = "[" + tr("lv.") + str(level) + "]"
     else:
@@ -41,7 +41,7 @@ func update_all() -> void :
 
     $InfoContainer / NameContainer / QueueCount.text = "+" + str(q_level)
     $InfoContainer / NameContainer / QueueCount.visible = q_level > 0
-    $InfoContainer / Description.text = Data.milestones[name].description
+    $InfoContainer / Description.text = tr(Data.milestones[name].description)
     $IconPanel / Icon.texture = load("res://textures/icons/" + Data.milestones[name].icon + ".png")
 
     $CostContainer / Label.text = Utils.print_string(cost, true)

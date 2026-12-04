@@ -39,12 +39,12 @@ func update_all() -> void :
     if Data.upgrades[name].currency == "money":
         cost *= Attributes.get_attribute("price_multiplier")
 
-    $InfoContainer / Name.text = Data.upgrades[name].name
+    $InfoContainer / Name.text = tr(Data.upgrades[name].name)
     if max_level == 0:
         $IconPanel / Count.text = "[" + str(level) + "+]"
     else:
         $IconPanel / Count.text = "[" + str(level) + "/" + str(max_level) + "]"
-    $InfoContainer / Description.text = Data.upgrades[name].description
+    $InfoContainer / Description.text = tr(Data.upgrades[name].description)
     $IconPanel / Icon.texture = load("res://textures/icons/" + Data.upgrades[name].icon + ".png")
 
     $Purchase.visible = !maxed

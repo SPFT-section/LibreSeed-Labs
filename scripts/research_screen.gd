@@ -72,8 +72,8 @@ func update_research() -> void :
     maxed = level >= max_level
     cost = Data.research[selected_research].cost * 10 ** Data.research[selected_research].cost_e
 
-    $ResearchPanel / InfoContainer / Name.text = Data.research[selected_research].name
-    $ResearchPanel / InfoContainer / Description.text = Data.research[selected_research].description
+    $ResearchPanel / InfoContainer / Name.text = tr(Data.research[selected_research].name)
+    $ResearchPanel / InfoContainer / Description.text = tr(Data.research[selected_research].description)
 
     if cost > 0.0:
         $ResearchPanel / InfoContainer / Button / CostContainer / Icon.visible = true

@@ -37,8 +37,8 @@ func update_all() -> void :
 
     cost = Data.services[name].cost * pow(10, Data.services[name].cost_e)
 
-    $InfoContainer / Name.text = Data.services[name].name
-    $InfoContainer / Description.text = Data.services[name].description
+    $InfoContainer / Name.text = tr(Data.services[name].name)
+    $InfoContainer / Description.text = tr(Data.services[name].description)
     $IconPanel / Icon.texture = load("res://textures/icons/" + Data.services[name].icon + ".png")
 
     $Purchase / CostContainer / Label.text = Utils.print_string(cost, true)

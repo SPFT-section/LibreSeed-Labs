@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="LibreSeed Labs"
-config/version="1.0.11"
+config/version="1.0.14"
 run/main_scene="res://boot.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="LibreSeed Labs"
@@ -149,7 +149,7 @@ pointing/emulate_touch_from_mouse=true
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://locale/locale.en.translation", "res://locale/locale.pt.translation", "res://locale/locale.zh.translation", "res://locale/locale.id.translation", "res://locale/locale.fr.translation", "res://locale/locale.pl.translation", "res://locale/locale.ru.translation", "res://locale/locale.es.translation", "res://locale/locale.de.translation", "res://locale/locale.ko.translation", "res://locale/locale.it.translation", "res://locale/locale.ja.translation")
+locale/translations=PackedStringArray("res://locale/locale.en.translation", "res://locale/locale.pt.translation", "res://locale/locale.zh.translation", "res://locale/locale.id.translation", "res://locale/locale.fr.translation", "res://locale/locale.pl.translation", "res://locale/locale.ru.translation", "res://locale/locale.es.translation", "res://locale/locale.de.translation", "res://locale/locale.ko.translation", "res://locale/locale.th.translation", "res://locale/locale.it.translation", "res://locale/locale.ja.translation")
 
 [rendering]
 
