@@ -5,11 +5,11 @@ const to_load: Array[String] = ["attributes", "connectors", "resources", "symbol
 "milestones", "perks", "boosts", "services", "stats", "achievements", "requests", 
 "themes"]
 
-# Mobile UI scale: default fits ~900 logical px on the short screen side
-const MOBILE_SCALE_REV: int = 2
-const MOBILE_SCALE_MIN: float = 0.6
-const MOBILE_SCALE_MAX: float = 2.4
-const MOBILE_TARGET_SHORT_SIDE: float = 900.0
+# Mobile UI: content_scale_factor normalises the short screen side to ~443 px.
+# The value below is a user preference multiplier, not a density guess.
+const MOBILE_SCALE_REV: int = 3
+const MOBILE_SCALE_MIN: float = 0.8
+const MOBILE_SCALE_MAX: float = 1.3
 
 var attributes: Dictionary
 var connectors: Dictionary
@@ -94,11 +94,7 @@ func _ready() -> void :
 
 
 func get_mobile_default_scale() -> float:
-    var scr: Vector2i = DisplayServer.screen_get_size()
-    var short_side: float = float(mini(scr.x, scr.y))
-    if short_side <= 0.0:
-        return 1.2
-    return snappedf(clampf(short_side / MOBILE_TARGET_SHORT_SIDE, MOBILE_SCALE_MIN, MOBILE_SCALE_MAX), 0.1)
+    return 1.0
 
 
 func fix_mobile_scale() -> void :

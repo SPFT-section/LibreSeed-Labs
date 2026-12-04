@@ -292,6 +292,8 @@ func _on_bank_timer_timeout() -> void :
 
 
 func _on_ad_timer_timeout() -> void :
+    if !ResourceLoader.exists("res://scenes/wandering_ad.tscn"):
+        return
     var token: Node2D = load("res://scenes/wandering_ad.tscn").instantiate()
     $Spawnables.add_child(token)
 
