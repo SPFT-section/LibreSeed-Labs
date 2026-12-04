@@ -9,6 +9,7 @@ var service: RefCounted
 
 
 func _ready() -> void :
+    preload("res://scripts/mobile_card.gd").attach(self)
     Signals.new_unlock.connect(_on_new_unlock)
 
     service = load("res://scripts/services/" + Data.services[name].script + ".gd").new()

@@ -4,6 +4,7 @@ extends Panel
 
 
 func _ready() -> void :
+    preload("res://scripts/mobile_card.gd").attach(self)
     Signals.new_level.connect(_on_new_level)
     Signals.new_unlock.connect(_on_new_unlock)
 

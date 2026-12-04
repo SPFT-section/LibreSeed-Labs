@@ -10,6 +10,7 @@ var requirement_met: bool
 
 
 func _ready() -> void :
+    preload("res://scripts/mobile_card.gd").attach(self)
     Signals.new_level.connect(_on_new_level)
     Signals.new_unlock.connect(_on_new_unlock)
     Signals.setting_set.connect(_on_setting_set)

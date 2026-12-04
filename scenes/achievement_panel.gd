@@ -2,6 +2,7 @@ extends Panel
 
 
 func _ready() -> void :
+    preload("res://scripts/mobile_card.gd").attach(self)
     Signals.new_achievement.connect(_on_new_achievement)
     Signals.achievement_claimed.connect(_on_achievement_claimed)
 

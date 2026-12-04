@@ -11,6 +11,7 @@ var unlocked: bool
 
 
 func _ready() -> void :
+    preload("res://scripts/mobile_card.gd").attach(self)
     Signals.new_unlock.connect(_on_new_unlock)
     Signals.new_request.connect(_on_new_request)
     Signals.request_claimed.connect(_on_request_claimed)

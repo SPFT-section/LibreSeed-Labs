@@ -4,6 +4,7 @@ var upgrade: String
 
 
 func _ready() -> void :
+    preload("res://scripts/mobile_card.gd").attach(self)
     Signals.new_hack_level.connect(_on_new_hack_level)
     upgrade = Data.hack_levels[name].upgrade
 

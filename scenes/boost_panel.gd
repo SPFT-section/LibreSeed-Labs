@@ -8,6 +8,7 @@ var obj: Node
 
 
 func _ready() -> void :
+	preload("res://scripts/mobile_card.gd").attach(self)
 	Signals.new_level.connect(_on_new_level)
 	obj = get_node("/root/Main/Boosts/" + name)
 	obj.apply_set.connect(_on_apply_set)
