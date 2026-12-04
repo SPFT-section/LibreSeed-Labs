@@ -17,7 +17,7 @@ func _ready() -> void :
 
 func _process(delta: float) -> void :
     visible = following.is_visible_in_tree()
-    global_position = following.global_position + Vector2(following.size.x / 2 * Data.scale, 0)
+    global_position = following.global_position + Vector2(following.size.x / 2 * (1.0 if Globals.is_mobile() else Data.scale), 0)
 
 
 func _on_interface_point_to(node: Control) -> void :

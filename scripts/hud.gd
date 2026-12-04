@@ -213,6 +213,11 @@ func update_unlockables() -> void :
 
 
 func update_size() -> void :
+	if Globals.is_mobile():
+		get_tree().root.content_scale_factor = Data.scale
+		main.scale = Vector2.ONE
+		main.size = get_viewport().get_visible_rect().size
+		return
 	var ui_scale: float = Data.scale
 
 	main.scale = Vector2.ONE * ui_scale

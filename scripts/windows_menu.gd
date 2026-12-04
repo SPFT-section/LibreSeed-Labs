@@ -143,7 +143,7 @@ func update_window() -> void :
     $WindowPanel / PanelContainer / TitlePanel / TitleContainer / Name.text = tr(Data.windows[cur_window].name)
     $WindowPanel / PanelContainer / InfoPanel / InfoContainer / Description.text = tr(Data.windows[cur_window].description)
 
-    $WindowPanel.global_position.x = (get_global_mouse_position().x - 250 * Data.scale)
+    $WindowPanel.global_position.x = (get_global_mouse_position().x - 250 * (1.0 if Globals.is_mobile() else Data.scale))
 
 
 func update_tutorial() -> void :
