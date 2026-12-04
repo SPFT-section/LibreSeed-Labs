@@ -60,20 +60,6 @@ func _ready() -> void :
 	tween.step_finished.connect( func(step: int) -> void : Signals.boot.emit())
 	tween.finished.connect( func() -> void : $ColorRect.visible = false)
 
-	if Globals.is_mobile():
-		if Globals.platform == 3:
-			$Main / MainContainer.add_theme_constant_override("margin_right", DisplayServer.get_display_safe_area().position.x)
-			$Main / MainContainer.add_theme_constant_override("margin_left", 40)
-			$Main / MainContainer.add_theme_constant_override("margin_bottom", 50)
-		else:
-			var safe: Rect2i = DisplayServer.get_display_safe_area()
-			var scr: Vector2i = DisplayServer.screen_get_size()
-			var k: float = 1.0 / maxf(Data.scale, 0.1)
-			$Main / MainContainer.add_theme_constant_override("margin_left", int(safe.position.x * k) + 16)
-			$Main / MainContainer.add_theme_constant_override("margin_right", int(maxi(scr.x - safe.end.x, 0) * k) + 16)
-			$Main / MainContainer.add_theme_constant_override("margin_bottom", int(maxi(scr.y - safe.end.y, 0) * k) + 16)
-		$Main / MainContainer.add_theme_constant_override("margin_top", 16 if Globals.platform != 2 else int(DisplayServer.get_display_safe_area().position.y / maxf(Data.scale, 0.1)) + 16)
-
 	available_windows = get_new_windows()
 
 	Sound.play("boot")
@@ -212,11 +198,30 @@ func update_unlockables() -> void :
 		$Main / MainContainer / Overlay / BottomButtons / WindowsButtons / MenuButtons / Utilities.disabled = !step_utils.has(Globals.tutorial_step)
 
 
+func update_safe_area() -> void :
+	var container: Control = $Main / MainContainer
+	var safe: Rect2i = DisplayServer.get_display_safe_area()
+	var scr: Vector2i = DisplayServer.screen_get_size()
+	var k: float = 1.0 / maxf(Data.scale, 0.1)
+
+	if Globals.platform == 3:
+		container.add_theme_constant_override("margin_right", safe.position.x)
+		container.add_theme_constant_override("margin_left", 40)
+		container.add_theme_constant_override("margin_bottom", 50)
+		container.add_theme_constant_override("margin_top", 16)
+	else:
+		container.add_theme_constant_override("margin_left", int(safe.position.x * k) + 16)
+		container.add_theme_constant_override("margin_right", int(maxi(scr.x - safe.end.x, 0) * k) + 16)
+		container.add_theme_constant_override("margin_bottom", int(maxi(scr.y - safe.end.y, 0) * k) + 16)
+		container.add_theme_constant_override("margin_top", int(safe.position.y * k) + 16)
+
+
 func update_size() -> void :
 	if Globals.is_mobile():
 		get_tree().root.content_scale_factor = Data.scale
 		main.scale = Vector2.ONE
 		main.size = get_viewport().get_visible_rect().size
+		update_safe_area()
 		return
 	var ui_scale: float = Data.scale
 

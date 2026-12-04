@@ -5,6 +5,12 @@ const to_load: Array[String] = ["attributes", "connectors", "resources", "symbol
 "milestones", "perks", "boosts", "services", "stats", "achievements", "requests", 
 "themes"]
 
+# Mobile UI scale: default fits ~900 logical px on the short screen side
+const MOBILE_SCALE_REV: int = 2
+const MOBILE_SCALE_MIN: float = 0.6
+const MOBILE_SCALE_MAX: float = 2.4
+const MOBILE_TARGET_SHORT_SIDE: float = 900.0
+
 var attributes: Dictionary
 var connectors: Dictionary
 var resources: Dictionary
@@ -37,6 +43,7 @@ var mute_bgm: bool
 var volume_bgm: float = 0.8
 var show_completed: bool
 var scale: float
+var mobile_scale_rev: int
 var language: String
 var glow: bool
 var cur_theme: String = "default"
@@ -57,10 +64,10 @@ func _init() -> void :
     elif OS.get_name() == "macOS":
         scale = 0.7
     elif OS.get_name() == "Android":
-        scale = snappedf(clampf(DisplayServer.screen_get_dpi() / 160.0 * 0.55, 1.0, 2.2), 0.1)
+        scale = get_mobile_default_scale()
         glow = false
     elif OS.get_name() == "iOS":
-        scale = snappedf(0.6 * DisplayServer.screen_get_scale(), 0.1)
+        scale = get_mobile_default_scale()
 
     if TranslationServer.get_loaded_locales().has(OS.get_locale_language()):
         language = OS.get_locale()
@@ -78,10 +85,30 @@ func _ready() -> void :
     add_child(config_timer)
     config_timer.timeout.connect(save_config)
 
+    fix_mobile_scale()
+
     for i: String in save().keys():
         update_setting(i)
 
     load_schematics()
+
+
+func get_mobile_default_scale() -> float:
+    var scr: Vector2i = DisplayServer.screen_get_size()
+    var short_side: float = float(mini(scr.x, scr.y))
+    if short_side <= 0.0:
+        return 1.2
+    return snappedf(clampf(short_side / MOBILE_TARGET_SHORT_SIDE, MOBILE_SCALE_MIN, MOBILE_SCALE_MAX), 0.1)
+
+
+func fix_mobile_scale() -> void :
+    if OS.get_name() != "Android" and OS.get_name() != "iOS": return
+
+    if mobile_scale_rev < MOBILE_SCALE_REV:
+        scale = get_mobile_default_scale()
+        mobile_scale_rev = MOBILE_SCALE_REV
+        $ConfigTimer.start(2)
+    scale = snappedf(clampf(scale, MOBILE_SCALE_MIN, MOBILE_SCALE_MAX), 0.1)
 
 
 func set_setting(setting: String, value) -> void :
@@ -273,5 +300,6 @@ func save() -> Dictionary:
         "mute_bgm": mute_bgm, 
         "volume_bgm": volume_bgm, 
         "scale": scale, 
+        "mobile_scale_rev": mobile_scale_rev, 
         "language": language
     }

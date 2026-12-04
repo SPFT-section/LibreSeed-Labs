@@ -11,9 +11,9 @@ func _ready() -> void :
 	Signals.menu_set.connect(_on_menu_set)
 
 	if Globals.is_mobile():
-		$TabContainer / Preferences / MarginContainer / SettingsContainer / UiScale / HSlider.min_value = 0.8
-		$TabContainer / Preferences / MarginContainer / SettingsContainer / UiScale / HSlider.max_value = 1.3
-		$TabContainer / Preferences / MarginContainer / SettingsContainer / UiScale / HSlider.tick_count = 6
+		$TabContainer / Preferences / MarginContainer / SettingsContainer / UiScale / HSlider.min_value = Data.MOBILE_SCALE_MIN
+		$TabContainer / Preferences / MarginContainer / SettingsContainer / UiScale / HSlider.max_value = Data.MOBILE_SCALE_MAX
+		$TabContainer / Preferences / MarginContainer / SettingsContainer / UiScale / HSlider.tick_count = 10
 	else:
 		$TabContainer / Preferences / MarginContainer / SettingsContainer / UiScale / HSlider.min_value = 0.5
 		$TabContainer / Preferences / MarginContainer / SettingsContainer / UiScale / HSlider.max_value = 1.0
