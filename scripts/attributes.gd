@@ -49,7 +49,7 @@ func apply_attribute(attribute: String, values: Array, times: int = 1) -> void :
 
 
 const BOOST: float = 20.0
-const BOOSTED: Array[String] = ["time_multiplier", "income_multiplier", "research_multiplier", "research_speed_multiplier"]
+const BOOSTED: Array[String] = ["time_multiplier", "income_multiplier", "research_multiplier", "research_speed_multiplier", "power_multiplier"]
 
 func get_attribute(attribute: String) -> float:
 	if attribute in BOOSTED:

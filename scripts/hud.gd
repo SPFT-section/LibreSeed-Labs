@@ -222,11 +222,199 @@ func update_size() -> void :
 		main.scale = Vector2.ONE
 		main.size = get_viewport().get_visible_rect().size
 		update_safe_area()
+		_apply_mobile_layout()
 		return
 	var ui_scale: float = Data.scale
 
 	main.scale = Vector2.ONE * ui_scale
 	main.size = get_viewport().size / ui_scale
+
+
+# Mobile-first layout: change hierarchy, hit areas and positions instead of
+# shrinking the desktop composition. Re-applied after rotation/resizing.
+func _apply_mobile_layout() -> void:
+	var overlay: Control = $Main/MainContainer/Overlay
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var w: float = viewport_size.x
+	var h: float = viewport_size.y
+	var compact: bool = w < 430.0
+	var side: float = 10.0 if compact else 16.0
+	var button_size: float = 58.0 if compact else 64.0
+	var gap: int = 6 if compact else 8
+
+	# Keep the status/resources in a compact top-left card.
+	var top: Control = overlay.get_node("TopLeftContainer")
+	top.position = Vector2(side, side + 24.0)
+	top.size = Vector2(minf(w - side * 2.0 - ((button_size + gap) * 2.0 + 28.0), 220.0 if compact else 270.0), 0)
+	top.add_theme_constant_override("separation", 5)
+	var storage: Control = top.get_node("StoragePanel")
+	storage.custom_minimum_size = Vector2(0, 52 if compact else 58)
+	var storage_icon: Control = storage.get_node("StorageContainer/TextureRect")
+	storage_icon.custom_minimum_size = Vector2(34, 34)
+	var storage_info: Control = storage.get_node("StorageContainer/InfoContainer")
+	storage_info.get_node("Label").add_theme_font_size_override("font_size", 17 if compact else 19)
+	storage_info.get_node("ProgressBar").custom_minimum_size = Vector2(0, 5)
+	var currency: Control = top.get_node("Currency")
+	currency.add_theme_constant_override("separation", 3)
+	for item in currency.get_children():
+		if item is Control:
+			item.custom_minimum_size.y = 34 if compact else 38
+
+	# The desktop's seven-button strip becomes a horizontally scrollable
+	# mobile navigation rail; buttons remain full-size touch targets.
+	var bottom: Control = overlay.get_node("BottomButtons")
+	var windows_panel: Control = bottom.get_node("WindowsButtons")
+	var scroller: ScrollContainer = windows_panel.get_node_or_null("MobileScroll") as ScrollContainer
+	var menu_buttons: Control
+	if scroller == null:
+		menu_buttons = windows_panel.get_node("MenuButtons")
+		scroller = ScrollContainer.new()
+		scroller.name = "MobileScroll"
+		scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		scroller.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroller.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroller.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		windows_panel.remove_child(menu_buttons)
+		windows_panel.add_child(scroller)
+		scroller.add_child(menu_buttons)
+		windows_panel.move_child(scroller, 0)
+	else:
+		menu_buttons = scroller.get_node("MenuButtons")
+	menu_buttons.add_theme_constant_override("separation", gap)
+	menu_buttons.custom_minimum_size = Vector2(menu_buttons.get_child_count() * (button_size + gap), button_size)
+	for item in menu_buttons.get_children():
+		if item is Button:
+			item.custom_minimum_size = Vector2(button_size, button_size)
+			item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			item.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bottom.anchor_left = 0.0
+	bottom.anchor_right = 1.0
+	bottom.anchor_top = 1.0
+	bottom.anchor_bottom = 1.0
+	bottom.offset_left = side
+	bottom.offset_right = -side
+	bottom.offset_top = -button_size - 14.0
+	bottom.offset_bottom = -8.0
+	bottom.add_theme_constant_override("separation", 6)
+	windows_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	windows_panel.custom_minimum_size = Vector2(0, button_size + 8)
+	var schematics: Button = bottom.get_node("SchematicsButton/Schematics")
+	schematics.custom_minimum_size = Vector2(button_size, button_size)
+
+	# Tool controls sit above the navigation rail, not underneath it.
+	var tools: Control = overlay.get_node("ToolsBar")
+	tools.anchor_left = 0.5
+	tools.anchor_right = 0.5
+	tools.anchor_top = 1.0
+	tools.anchor_bottom = 1.0
+	tools.offset_left = -((button_size + gap) * 2.0 + 12.0) / 2.0
+	tools.offset_right = ((button_size + gap) * 2.0 + 12.0) / 2.0
+	tools.offset_top = -button_size - 82.0
+	tools.offset_bottom = -button_size - 18.0
+	var tool_row: Control = tools.get_node("Tools")
+	tool_row.add_theme_constant_override("separation", gap)
+	for item in tool_row.get_children():
+		if item is Button:
+			item.custom_minimum_size = Vector2(button_size, button_size)
+			item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+	# Selection actions become a full-width action strip with thumb-sized buttons.
+	var options: Control = overlay.get_node("OptionsBar")
+	options.anchor_left = 0.0
+	options.anchor_right = 1.0
+	options.anchor_top = 1.0
+	options.anchor_bottom = 1.0
+	options.offset_left = side
+	options.offset_right = -side
+	options.offset_top = -button_size - 12.0
+	options.offset_bottom = -8.0
+	var option_row: Control = options.get_node("WindowOptions")
+	option_row.add_theme_constant_override("separation", gap)
+	for item in option_row.get_children():
+		if item is Button:
+			item.custom_minimum_size = Vector2(button_size, button_size)
+			item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	# Screen switching moves to the upper-right to free the main work area.
+	var screens: Control = overlay.get_node("ScreenButtons")
+	screens.anchor_left = 1.0
+	screens.anchor_right = 1.0
+	screens.anchor_top = 0.0
+	screens.anchor_bottom = 0.0
+	screens.offset_left = -((button_size + gap) * 2.0 + 20.0)
+	screens.offset_right = -side
+	screens.offset_top = side + 24.0
+	screens.offset_bottom = side + button_size + 32.0
+	var screen_row: Control = screens.get_node("Container")
+	screen_row.add_theme_constant_override("separation", gap)
+	for item in screen_row.get_children():
+		if item is Button:
+			item.custom_minimum_size = Vector2(button_size, button_size)
+
+	# Menus and modal panels use a phone-sized sheet instead of a narrow desktop drawer.
+	var menus: Control = overlay.get_node("Menus")
+	menus.anchor_left = 0.0
+	menus.anchor_top = 0.0
+	menus.anchor_right = 1.0
+	menus.anchor_bottom = 1.0
+	menus.offset_left = side
+	menus.offset_top = side + 90.0
+	menus.offset_right = -side
+	menus.offset_bottom = -button_size - 24.0
+	for panel in menus.get_children():
+		if panel is Control:
+			panel.anchor_left = 0.0
+			panel.anchor_top = 0.0
+			panel.anchor_right = 1.0
+			panel.anchor_bottom = 1.0
+			panel.offset_left = 0.0
+			panel.offset_top = 0.0
+			panel.offset_right = 0.0
+			panel.offset_bottom = 0.0
+
+	# The category picker becomes a bottom sheet that can be reached by thumb.
+	var win_menu: Control = overlay.get_node("WindowsMenu")
+	win_menu.anchor_left = 0.0
+	win_menu.anchor_right = 1.0
+	win_menu.anchor_top = 1.0
+	win_menu.anchor_bottom = 1.0
+	win_menu.offset_left = side
+	win_menu.offset_right = -side
+	win_menu.offset_top = -minf(h * 0.58, 440.0)
+	win_menu.offset_bottom = -button_size - 20.0
+	var detail_panel: Control = win_menu.get_node("WindowPanel")
+	detail_panel.anchor_left = 0.0
+	detail_panel.anchor_right = 1.0
+	detail_panel.anchor_top = 0.0
+	detail_panel.anchor_bottom = 0.0
+	detail_panel.offset_left = 0.0
+	detail_panel.offset_right = 0.0
+	detail_panel.offset_top = 0.0
+	detail_panel.offset_bottom = minf(h * 0.36, 250.0)
+	var win_panel: Control = win_menu.get_node("WindowsPanel")
+	win_panel.anchor_left = 0.0
+	win_panel.anchor_right = 1.0
+	win_panel.anchor_top = 1.0
+	win_panel.anchor_bottom = 1.0
+	win_panel.offset_left = 0.0
+	win_panel.offset_right = 0.0
+	win_panel.offset_top = -button_size - 16.0
+	win_panel.offset_bottom = 0.0
+	var schematics_menu: Control = overlay.get_node("SchematicsMenu")
+	schematics_menu.anchor_left = 0.0
+	schematics_menu.anchor_right = 1.0
+	schematics_menu.anchor_top = 1.0
+	schematics_menu.anchor_bottom = 1.0
+	schematics_menu.offset_left = side
+	schematics_menu.offset_right = -side
+	schematics_menu.offset_top = -minf(h * 0.7, 560.0)
+	schematics_menu.offset_bottom = -button_size - 20.0
+
+	# Increase touch target size for small controls without scaling the whole game.
+	for control in overlay.find_children("*", "Button", true, false):
+		var button := control as Button
+		button.add_theme_constant_override("h_separation", 6)
+		button.focus_mode = Control.FOCUS_NONE
 
 
 func update_offline_multiplier() -> void :
