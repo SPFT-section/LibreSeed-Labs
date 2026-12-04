@@ -47,14 +47,16 @@ func toggle(toggled: bool, tab: int = cur_tab) -> void :
             modulate.a = 0
             visible = true
             tween.tween_property(self, "modulate:a", 1, 0.15)
-            tween.tween_property($WindowsPanel, "offset_left", offset, 0.3)
-            tween.tween_property($WindowsPanel, "offset_right", - offset, 0.3)
+            if !Globals.is_mobile():
+                tween.tween_property($WindowsPanel, "offset_left", offset, 0.3)
+                tween.tween_property($WindowsPanel, "offset_right", - offset, 0.3)
         else:
             modulate.a = 1
             visible = true
             tween.tween_property(self, "modulate:a", 0, 0.15)
-            tween.tween_property($WindowsPanel, "offset_left", 483, 0.3)
-            tween.tween_property($WindowsPanel, "offset_right", -483, 0.3)
+            if !Globals.is_mobile():
+                tween.tween_property($WindowsPanel, "offset_left", 483, 0.3)
+                tween.tween_property($WindowsPanel, "offset_right", -483, 0.3)
             tween.finished.connect( func() -> void : visible = open)
     open = toggled
     cur_tab = tab
@@ -97,11 +99,14 @@ func set_category(category: String) -> void :
             count += 1
         offset = clampf(483 - ((count * 100) + ((count - 1) * 10)) / 2, 0, 483)
 
-        var tween: Tween = create_tween()
-        tween.set_parallel()
-        tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-        tween.tween_property($WindowsPanel, "offset_left", offset, 0.3)
-        tween.tween_property($WindowsPanel, "offset_right", - offset, 0.3)
+        # On phones the picker is a full-width bottom sheet laid out by hud.gd;
+        # the desktop centring offsets would squeeze it and push it sideways.
+        if !Globals.is_mobile():
+            var tween: Tween = create_tween()
+            tween.set_parallel()
+            tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+            tween.tween_property($WindowsPanel, "offset_left", offset, 0.3)
+            tween.tween_property($WindowsPanel, "offset_right", - offset, 0.3)
 
     category_set.emit()
     set_window("")
@@ -143,7 +148,11 @@ func update_window() -> void :
     $WindowPanel / PanelContainer / TitlePanel / TitleContainer / Name.text = tr(Data.windows[cur_window].name)
     $WindowPanel / PanelContainer / InfoPanel / InfoContainer / Description.text = tr(Data.windows[cur_window].description)
 
-    $WindowPanel.global_position.x = (get_global_mouse_position().x - 250 * (1.0 if Globals.is_mobile() else Data.scale))
+    # Desktop: the detail card follows the cursor. Mobile: it is docked inside
+    # the bottom sheet by hud.gd, so it must never be moved by the touch point
+    # (that pushed it off the left edge of the screen).
+    if !Globals.is_mobile():
+        $WindowPanel.global_position.x = (get_global_mouse_position().x - 250 * Data.scale)
 
 
 func update_tutorial() -> void :

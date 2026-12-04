@@ -137,6 +137,11 @@ func set_menu(menu: int, tab: int = 0, pressed: bool = false) -> void :
 			if $Main / MainContainer / Overlay / WindowsMenu.open:
 				$Main / MainContainer / Overlay / WindowsMenu.toggle(false)
 	cur_menu = menu
+	if Globals.is_mobile():
+		# Menus are full-width sheets on phones: hide the resource card and the
+		# action rails while one is open (they were drawn over the sheet and cut
+		# off the price buttons) and bring them back when it closes.
+		_refresh_mobile_chrome()
 	Signals.menu_set.emit(cur_menu, tab)
 
 
@@ -564,11 +569,29 @@ func _apply_mobile_layout() -> void :
 	win_menu.anchor_right = 1.0
 	win_menu.anchor_top = 1.0
 	win_menu.anchor_bottom = 1.0
+	# The sheet sits ABOVE the bottom navigation. offset_top used to be measured
+	# from the screen bottom without adding the navigation height, so the sheet
+	# was ~70 px too short and the detail card's Add button was drawn underneath
+	# the device list.
+	var sheet_bottom_gap: float = nav_h + side + gap + mb
+	var sheet_h: float = clampf(h * 0.62, 300.0, 520.0)
+	sheet_h = minf(sheet_h, maxf(240.0, h - sheet_bottom_gap - side))
 	win_menu.offset_left = side
 	win_menu.offset_right = -side
-	win_menu.offset_top = -maxf(220.0, minf(h * 0.62, 520.0))
-	win_menu.offset_bottom = -nav_h - side - gap - mb
+	win_menu.offset_top = -sheet_bottom_gap - sheet_h
+	win_menu.offset_bottom = -sheet_bottom_gap
 	var detail_panel: Control = win_menu.get_node("WindowPanel")
+	# Desktop minimum sizes (70 + 120 + 80 px) do not fit a phone sheet.
+	var detail_rows: String = "PanelContainer/"
+	var detail_title: Control = detail_panel.get_node_or_null(detail_rows + "TitlePanel") as Control
+	if detail_title != null:
+		detail_title.custom_minimum_size.y = 56.0
+	var detail_desc: Control = detail_panel.get_node_or_null(detail_rows + "InfoPanel/InfoContainer/Description") as Control
+	if detail_desc != null:
+		detail_desc.custom_minimum_size.y = 56.0
+	var detail_add: Control = detail_panel.get_node_or_null(detail_rows + "InfoPanel/InfoContainer/Add") as Control
+	if detail_add != null:
+		detail_add.custom_minimum_size.y = clampf(button, 44.0, 56.0)
 	detail_panel.anchor_left = 0.0
 	detail_panel.anchor_right = 1.0
 	detail_panel.anchor_top = 0.0
@@ -594,8 +617,8 @@ func _apply_mobile_layout() -> void :
 	schematics_menu.anchor_bottom = 1.0
 	schematics_menu.offset_left = side
 	schematics_menu.offset_right = -side
-	schematics_menu.offset_top = -minf(h * 0.62, 520.0)
-	schematics_menu.offset_bottom = -nav_h - side - gap - mb
+	schematics_menu.offset_top = -sheet_bottom_gap - minf(sheet_h, 520.0)
+	schematics_menu.offset_bottom = -sheet_bottom_gap
 
 	# --- Tutorial card -------------------------------------------------------
 	var tutorial: Control = overlay.get_node_or_null("TutorialPanel")
