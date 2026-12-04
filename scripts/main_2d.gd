@@ -15,6 +15,15 @@ func _ready() -> void :
     Signals.spawn_particle.connect(_on_spawn_particle)
     Signals.spawn_popup.connect(_on_spawn_popup)
 
+    if Globals.is_mobile():
+        # Start with more of each workspace visible on a phone; users can
+        # still pinch-zoom up for detailed node/window interaction.
+        screen_zoom[0] = Vector2(0.8, 0.8)
+        screen_zoom[1] = Vector2(0.55, 0.55)
+        screen_zoom[2] = Vector2(0.7, 0.7)
+        screen_min_zoom[1] = Vector2(0.25, 0.25)
+        screen_min_zoom[2] = Vector2(0.3, 0.3)
+
     for i: int in 60:
         available_popups.append(add_popup())
 

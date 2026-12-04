@@ -88,9 +88,12 @@ func _on_gui_input(event: InputEvent) -> void :
         Signals.movement_input.emit(event, global_position)
         return
 
+    if event is InputEventScreenTouch or event is InputEventScreenDrag:
+        # Forward all fingers to the camera so two-finger gestures work even
+        # when the first finger starts on a selectable device window.
+        Signals.movement_input.emit(event, global_position)
     if event is InputEventScreenTouch:
         if event.index >= 1:
-            Signals.movement_input.emit(event, global_position)
             return
         if event.pressed:
             get_parent().move_child(self, get_parent().get_child_count() - 1)

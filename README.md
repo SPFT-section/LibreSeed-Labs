@@ -58,5 +58,10 @@ Precompiled builds for **Windows**, **Linux**, **macOS**, and **Web** (if availa
    git clone https://github.com/Official-Husko/LibreSeed-Labs.git
 
 
-## v1.0.14 Thai technical language review
+## v1.0.15 Thai technical language review
 The Thai localization has been revised for technical terminology, descriptions, tutorials, and interface labels. See `THAI_TRANSLATION_NOTES.md` for scope and validation.
+
+
+## Mobile UI/UX update (v1.0.15)
+
+See `MOBILE_UI_AUDIT_v1.0.15.md` for the mobile layout audit, responsive HUD/menu/dialog changes, research detail sheet, and validation limitations.

@@ -12,6 +12,7 @@ var maxed: bool
 func _ready() -> void :
     Signals.research_selected.connect(_on_research_selected)
     Signals.new_research.connect(_on_new_research)
+    get_viewport().size_changed.connect(_on_viewport_size_changed)
 
     set_process(false)
 
@@ -83,16 +84,50 @@ func update_research() -> void :
         $ResearchPanel / InfoContainer / Button / CostContainer / Label.text = "free"
 
 
+# On phones, research details become a docked sheet instead of a floating
+# card beside a node (which can be outside the visible camera area).
+func _layout_mobile_research_panel() -> void:
+    if !Globals.is_mobile():
+        return
+    var panel: Control = $ResearchPanel
+    var viewport_size: Vector2 = get_viewport_rect().size
+    var usable_width: float = maxf(240.0, viewport_size.x - 24.0)
+    var usable_height: float = clampf(viewport_size.y * 0.30, 176.0, 250.0)
+    var screen_top_left: Vector2 = Vector2((viewport_size.x - usable_width) * 0.5, viewport_size.y - usable_height - 14.0)
+    var screen_bottom_right: Vector2 = screen_top_left + Vector2(usable_width, usable_height)
+    var screen_to_local: Transform2D = get_global_transform_with_canvas().affine_inverse()
+    var local_top_left: Vector2 = screen_to_local * screen_top_left
+    var local_bottom_right: Vector2 = screen_to_local * screen_bottom_right
+    panel.position = local_top_left
+    panel.size = Vector2(maxf(240.0, local_bottom_right.x - local_top_left.x), maxf(176.0, local_bottom_right.y - local_top_left.y))
+    panel.custom_minimum_size = Vector2(0.0, 0.0)
+    panel.clip_contents = true
+
+
+func _on_viewport_size_changed() -> void:
+    if Globals.is_mobile() and !selected_research.is_empty():
+        _layout_mobile_research_panel()
+
+
 func set_research(research: String) -> void :
     selected_research = research
     if !selected_research.is_empty():
         update_research()
         var research_button: Button = research_tree.get_node(research)
-        $ResearchPanel.position = research_button.position + Vector2(research_button.size.x + 20, 0)
-        $ResearchPanel / AnimationPlayer.play("Popup")
-        $ResearchPanel / AnimationPlayer.seek(0, true)
+        if Globals.is_mobile():
+            _layout_mobile_research_panel()
+            $ResearchPanel.visible = true
+            $ResearchPanel.modulate.a = 1.0
+            $ResearchPanel.scale = Vector2.ONE
+        else:
+            $ResearchPanel.position = research_button.position + Vector2(research_button.size.x + 20, 0)
+            $ResearchPanel / AnimationPlayer.play("Popup")
+            $ResearchPanel / AnimationPlayer.seek(0, true)
     elif $ResearchPanel.visible:
-        $ResearchPanel / AnimationPlayer.play("Close")
+        if Globals.is_mobile():
+            $ResearchPanel.visible = false
+        else:
+            $ResearchPanel / AnimationPlayer.play("Close")
 
     for i: Button in research_tree.get_children():
         i.button_pressed = i.name == selected_research

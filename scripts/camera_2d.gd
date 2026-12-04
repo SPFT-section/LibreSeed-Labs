@@ -17,8 +17,10 @@ func _ready() -> void :
     Signals.center_camera.connect(_on_center_camera)
     Signals.move_camera.connect(_on_move_camera)
 
-    if OS.get_name() == "Android":
-        zoom = Vector2(1.4, 1.4)
+    if Globals.is_mobile():
+        # Show a useful portion of the desktop by default on phones. The old
+        # 1.4x zoom cropped most 350px-wide device windows on portrait screens.
+        zoom = Vector2(0.8, 0.8)
 
     target_zoom = zoom
 
@@ -54,68 +56,56 @@ func zoom_to(new_zoom: Vector2, world_pos: Vector2) -> void :
 
 func handle_movement_input(event: InputEvent, from: Vector2) -> void :
     if event is InputEventScreenTouch:
-        if Globals.cur_screen == 0 and Globals.tool == Utils.tools.SELECT:
-            pass
-        else:
-            if event.index >= 2: return
-
-            if event.is_pressed():
-                touch_points[event.index].start_pos = event.position + from
-                touch_points[event.index].last_pos = event.position + from
-                touch_points[event.index].pos = event.position + from
-            touch_points[event.index].pressed = event.pressed
-
-            var touch_count: int
-            for i: int in touch_points:
-                if touch_points[i].pressed:
-                    touch_count += 1
-
-            if touch_count == 2:
-                initial_zoom = zoom
-    elif event is InputEventScreenDrag:
-        if Globals.cur_screen == 0 and Globals.tool == Utils.tools.SELECT: return
-        if event.index >= 2: return
-
-        touch_points[event.index].last_pos = touch_points[event.index].pos
-        touch_points[event.index].pos = event.position + from
-
-        var touch_count: int
+        if event.index >= 2:
+            return
+        if event.is_pressed():
+            touch_points[event.index].start_pos = event.position + from
+            touch_points[event.index].last_pos = event.position + from
+            touch_points[event.index].pos = event.position + from
+        touch_points[event.index].pressed = event.pressed
+        var touch_count: int = 0
         for i: int in touch_points:
             if touch_points[i].pressed:
                 touch_count += 1
-
+        if touch_count == 2:
+            initial_zoom = zoom
+    elif event is InputEventScreenDrag:
+        if event.index >= 2:
+            return
+        touch_points[event.index].last_pos = touch_points[event.index].pos
+        touch_points[event.index].pos = event.position + from
+        var touch_count: int = 0
+        for i: int in touch_points:
+            if touch_points[i].pressed:
+                touch_count += 1
         if touch_count == 1:
-            position = clamp_pos(position + (touch_points[event.index].start_pos - touch_points[event.index].pos))
+            # In select mode a one-finger gesture belongs to the selected
+            # window. Keep it from accidentally panning the workspace.
+            if Globals.cur_screen == 0 and Globals.tool == Utils.tools.SELECT:
+                return
+            position = clamp_pos(position + (touch_points[event.index].last_pos - touch_points[event.index].pos))
             zooming = false
         elif touch_count == 2:
             var start_distance: float = touch_points[0].start_pos.distance_to(touch_points[1].start_pos)
-            if start_distance <= 0: return
-
+            if start_distance <= 0.0:
+                return
             var new_distance: float = touch_points[0].pos.distance_to(touch_points[1].pos)
             var zoom_factor: float = new_distance / start_distance
             var new_zoom: Vector2 = (initial_zoom * zoom_factor).clamp(min_zoom, Vector2(1.6, 1.6))
-
             zoom = zoom.lerp(new_zoom, 0.1)
-
-            var old_center: Vector2 = (touch_points[0].start_pos + touch_points[1].start_pos) / 2
-            var new_center: Vector2 = (touch_points[0].pos + touch_points[1].pos) / 2
-            var center_movement: Vector2 = old_center - new_center
-
-            position = clamp_pos(position + center_movement)
+            var old_center: Vector2 = (touch_points[0].last_pos + touch_points[1].last_pos) / 2.0
+            var new_center: Vector2 = (touch_points[0].pos + touch_points[1].pos) / 2.0
+            position = clamp_pos(position + (old_center - new_center))
             zooming = false
     elif event is InputEventMouseButton:
-        var zoom_change: Vector2 = Vector2(0, 0)
-
+        var zoom_change: Vector2 = Vector2.ZERO
         if event.button_index == 4:
             zoom_change = Vector2(0.1, 0.1)
-        if event.button_index == 5:
-            zoom_change = - Vector2(0.1, 0.1)
-
-        if zoom_change.length() == 0: return
-
-        var new_zoom: Vector2 = target_zoom + zoom_change
-        new_zoom = new_zoom.clamp(min_zoom, Vector2(1.2, 1.2))
-
+        elif event.button_index == 5:
+            zoom_change = -Vector2(0.1, 0.1)
+        if zoom_change == Vector2.ZERO:
+            return
+        var new_zoom: Vector2 = (target_zoom + zoom_change).clamp(min_zoom, Vector2(1.2, 1.2))
         zoom_to(new_zoom, event.position + from)
 
 

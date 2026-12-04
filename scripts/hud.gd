@@ -212,18 +212,20 @@ func update_safe_area() -> void :
 	var container: Control = $Main / MainContainer
 	var safe: Rect2i = DisplayServer.get_display_safe_area()
 	var scr: Vector2i = DisplayServer.screen_get_size()
-	var k: float = 1.0 / maxf(Data.scale, 0.1)
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var scale_x: float = viewport_size.x / maxf(1.0, float(scr.x))
+	var scale_y: float = viewport_size.y / maxf(1.0, float(scr.y))
 
 	if Globals.platform == 3:
-		container.add_theme_constant_override("margin_right", safe.position.x)
-		container.add_theme_constant_override("margin_left", 40)
-		container.add_theme_constant_override("margin_bottom", 50)
-		container.add_theme_constant_override("margin_top", 16)
+		container.add_theme_constant_override("margin_right", int(safe.position.x * scale_x) + 12)
+		container.add_theme_constant_override("margin_left", 12)
+		container.add_theme_constant_override("margin_bottom", 12)
+		container.add_theme_constant_override("margin_top", 12)
 	else:
-		container.add_theme_constant_override("margin_left", int(safe.position.x * k) + 16)
-		container.add_theme_constant_override("margin_right", int(maxi(scr.x - safe.end.x, 0) * k) + 16)
-		container.add_theme_constant_override("margin_bottom", int(maxi(scr.y - safe.end.y, 0) * k) + 16)
-		container.add_theme_constant_override("margin_top", int(safe.position.y * k) + 16)
+		container.add_theme_constant_override("margin_left", int(safe.position.x * scale_x) + 12)
+		container.add_theme_constant_override("margin_right", int(maxi(scr.x - safe.end.x, 0) * scale_x) + 12)
+		container.add_theme_constant_override("margin_bottom", int(maxi(scr.y - safe.end.y, 0) * scale_y) + 12)
+		container.add_theme_constant_override("margin_top", int(safe.position.y * scale_y) + 12)
 
 
 func update_size() -> void :
@@ -233,6 +235,7 @@ func update_size() -> void :
 		main.size = get_viewport().get_visible_rect().size
 		update_safe_area()
 		_apply_mobile_layout()
+		_layout_mobile_popups()
 		return
 	var ui_scale: float = Data.scale
 
@@ -338,12 +341,26 @@ func _apply_mobile_layout() -> void:
 	options.offset_right = -side
 	options.offset_top = -button_size - 12.0
 	options.offset_bottom = -8.0
-	var option_row: Control = options.get_node("WindowOptions")
+	var option_row: Control = options.get_node_or_null("WindowOptions") as Control
+	var option_scroll: ScrollContainer = options.get_node_or_null("MobileScroll") as ScrollContainer
+	if option_row == null and option_scroll != null:
+		option_row = option_scroll.get_node("WindowOptions") as Control
 	option_row.add_theme_constant_override("separation", gap)
+	# Keep all selection actions reachable on narrow screens via horizontal scroll.
+	if option_scroll == null:
+		options.remove_child(option_row)
+		option_scroll = ScrollContainer.new()
+		option_scroll.name = "MobileScroll"
+		option_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		option_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		option_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		options.add_child(option_scroll)
+		option_scroll.add_child(option_row)
 	for item in option_row.get_children():
 		if item is Button:
 			item.custom_minimum_size = Vector2(button_size, button_size)
-			item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	option_row.custom_minimum_size = Vector2(option_row.get_child_count() * (button_size + gap), button_size)
 
 	# Screen switching moves to the upper-right to free the main work area.
 	var screens: Control = overlay.get_node("ScreenButtons")
@@ -360,6 +377,35 @@ func _apply_mobile_layout() -> void:
 	for item in screen_row.get_children():
 		if item is Button:
 			item.custom_minimum_size = Vector2(button_size, button_size)
+
+	# Desktop side columns become compact thumb-accessible rails on phones.
+	# This prevents the original 80px vertical buttons from being clipped.
+	var rail_size: float = 48.0 if compact else 52.0
+	var progress: Control = overlay.get_node("ProgressButtons")
+	var extras: Control = overlay.get_node("ExtrasButtons")
+	for rail in [progress, extras]:
+		rail.anchor_left = 1.0
+		rail.anchor_right = 1.0
+		rail.anchor_top = 0.0
+		rail.anchor_bottom = 0.0
+		var rail_container: Control = rail.get_node("Container")
+		rail_container.set("vertical", h >= 560.0)
+		var count: int = rail_container.get_child_count()
+		var rail_extent: float = count * (rail_size + 5.0) if h >= 560.0 else rail_size + 5.0
+		rail.offset_left = -rail_extent - side
+		rail.offset_right = -side
+		rail.offset_top = side + button_size + 42.0
+		rail.offset_bottom = rail.offset_top + rail_extent
+		rail_container.add_theme_constant_override("separation", 5)
+		for rail_button in rail_container.get_children():
+			if rail_button is Button:
+				rail_button.custom_minimum_size = Vector2(rail_size, rail_size)
+				rail_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# Put the secondary rail below the progress rail without overlapping it.
+	extras.offset_top = progress.offset_bottom + 5.0
+	var extras_count: int = extras.get_node("Container").get_child_count()
+	var extras_extent: float = extras_count * (rail_size + 5.0) if h >= 560.0 else rail_size + 5.0
+	extras.offset_bottom = extras.offset_top + extras_extent
 
 	# Menus and modal panels use a phone-sized sheet instead of a narrow desktop drawer.
 	var menus: Control = overlay.get_node("Menus")
@@ -390,7 +436,7 @@ func _apply_mobile_layout() -> void:
 	win_menu.anchor_bottom = 1.0
 	win_menu.offset_left = side
 	win_menu.offset_right = -side
-	win_menu.offset_top = -minf(h * 0.58, 440.0)
+	win_menu.offset_top = -maxf(220.0, minf(h * 0.78, 560.0))
 	win_menu.offset_bottom = -button_size - 20.0
 	var detail_panel: Control = win_menu.get_node("WindowPanel")
 	detail_panel.anchor_left = 0.0
@@ -400,7 +446,7 @@ func _apply_mobile_layout() -> void:
 	detail_panel.offset_left = 0.0
 	detail_panel.offset_right = 0.0
 	detail_panel.offset_top = 0.0
-	detail_panel.offset_bottom = minf(h * 0.36, 250.0)
+	detail_panel.offset_bottom = clampf(h * 0.42, 150.0, 250.0)
 	var win_panel: Control = win_menu.get_node("WindowsPanel")
 	win_panel.anchor_left = 0.0
 	win_panel.anchor_right = 1.0
@@ -425,6 +471,43 @@ func _apply_mobile_layout() -> void:
 		var button := control as Button
 		button.add_theme_constant_override("h_separation", 6)
 		button.focus_mode = Control.FOCUS_NONE
+
+
+# Keep every modal dialog inside the usable phone viewport. Dialog contents
+# reflow horizontally; the dialog itself never extends under system bars.
+func _layout_mobile_popups() -> void:
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var popups: Control = $Main/Popups
+	var margin: float = 12.0
+	var max_width: float = maxf(240.0, viewport_size.x - margin * 2.0)
+	var max_height: float = maxf(220.0, viewport_size.y - margin * 2.0)
+	for child in popups.get_children():
+		if not child is Control:
+			continue
+		var panel: Control = child as Control
+		if !panel.has_meta("mobile_original_size"):
+			panel.set_meta("mobile_original_size", panel.size)
+		var original_size: Vector2 = panel.get_meta("mobile_original_size")
+		var target_width: float = minf(max_width, maxf(280.0, original_size.x))
+		var target_height: float = minf(max_height, maxf(180.0, original_size.y))
+		panel.anchor_left = 0.5
+		panel.anchor_right = 0.5
+		panel.anchor_top = 0.5
+		panel.anchor_bottom = 0.5
+		panel.offset_left = -target_width * 0.5
+		panel.offset_right = target_width * 0.5
+		panel.offset_top = -target_height * 0.5
+		panel.offset_bottom = target_height * 0.5
+		panel.custom_minimum_size = Vector2(minf(280.0, max_width), 0.0)
+		panel.clip_contents = true
+		for item in panel.find_children("*", "Button", true, false):
+			var action_button: Button = item as Button
+			action_button.custom_minimum_size.x = minf(action_button.custom_minimum_size.x, max_width * 0.42)
+			action_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for item in panel.find_children("*", "Label", true, false):
+			var dialog_label: Label = item as Label
+			dialog_label.autowrap_mode = 3
+
 
 
 func update_offline_multiplier() -> void :
@@ -483,8 +566,10 @@ func set_bottom_bar(bar: int) -> void :
 		var panel: Control = get_bottom_bar(cur_bottom_bar)
 
 		tween.tween_property(panel, "modulate:a", 0, 0.15)
-		tween.tween_property(panel, "offset_bottom", 124, 0.25)
-		tween.tween_property(panel, "offset_top", 20, 0.25)
+		var hidden_bottom: float = 124.0 if !Globals.is_mobile() else 90.0
+		var hidden_height: float = 104.0 if !Globals.is_mobile() else (58.0 if get_viewport_rect().size.x < 430.0 else 64.0)
+		tween.tween_property(panel, "offset_bottom", hidden_bottom, 0.25)
+		tween.tween_property(panel, "offset_top", hidden_bottom - hidden_height, 0.25)
 		tween.finished.connect( func() -> void : panel.visible = get_bottom_bar(cur_bottom_bar) == panel)
 
 	if bar != bottom_bars.NONE:
@@ -494,8 +579,9 @@ func set_bottom_bar(bar: int) -> void :
 		var panel: Control = get_bottom_bar(bar)
 
 		tween.tween_property(panel, "modulate:a", 1, 0.15)
-		tween.tween_property(panel, "offset_bottom", 0, 0.25)
-		tween.tween_property(panel, "offset_top", -104, 0.25)
+		var bar_height: float = 58.0 if Globals.is_mobile() and get_viewport_rect().size.x < 430.0 else (64.0 if Globals.is_mobile() else 104.0)
+		tween.tween_property(panel, "offset_bottom", -8.0 if Globals.is_mobile() else 0.0, 0.25)
+		tween.tween_property(panel, "offset_top", -bar_height - 12.0 if Globals.is_mobile() else -104.0, 0.25)
 		panel.visible = true
 
 	cur_bottom_bar = bar
@@ -507,13 +593,14 @@ func toggle_tools_bar(on: bool) -> void :
 	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if on:
 		tween.tween_property($Main / MainContainer / Overlay / ToolsBar, "modulate:a", 1, 0.15)
-		tween.tween_property($Main / MainContainer / Overlay / ToolsBar, "offset_bottom", 0, 0.25)
-		tween.tween_property($Main / MainContainer / Overlay / ToolsBar, "offset_top", -104, 0.25)
+		var mobile_tools_height: float = 58.0 if Globals.is_mobile() and get_viewport_rect().size.x < 430.0 else 64.0
+		tween.tween_property($Main / MainContainer / Overlay / ToolsBar, "offset_bottom", -float(mobile_tools_height + 18.0) if Globals.is_mobile() else 0.0, 0.25)
+		tween.tween_property($Main / MainContainer / Overlay / ToolsBar, "offset_top", -float(mobile_tools_height + 82.0) if Globals.is_mobile() else -104.0, 0.25)
 		$Main / MainContainer / Overlay / ToolsBar.visible = true
 	else:
 		tween.tween_property($Main / MainContainer / Overlay / ToolsBar, "modulate:a", 0, 0.15)
-		tween.tween_property($Main / MainContainer / Overlay / ToolsBar, "offset_bottom", 124, 0.25)
-		tween.tween_property($Main / MainContainer / Overlay / ToolsBar, "offset_top", 20, 0.25)
+		tween.tween_property($Main / MainContainer / Overlay / ToolsBar, "offset_bottom", 90.0 if Globals.is_mobile() else 124.0, 0.25)
+		tween.tween_property($Main / MainContainer / Overlay / ToolsBar, "offset_top", -14.0 if Globals.is_mobile() else 20.0, 0.25)
 		tween.finished.connect( func() -> void : $Main / MainContainer / Overlay / ToolsBar.visible = false)
 
 
