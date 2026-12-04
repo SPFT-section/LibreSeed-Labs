@@ -66,10 +66,13 @@ func _ready() -> void :
 			$Main / MainContainer.add_theme_constant_override("margin_left", 40)
 			$Main / MainContainer.add_theme_constant_override("margin_bottom", 50)
 		else:
-			$Main / MainContainer.add_theme_constant_override("margin_left", DisplayServer.get_display_safe_area().position.x + 20)
-			$Main / MainContainer.add_theme_constant_override("margin_right", 30)
-			$Main / MainContainer.add_theme_constant_override("margin_bottom", 30)
-		$Main / MainContainer.add_theme_constant_override("margin_top", 30)
+			var safe: Rect2i = DisplayServer.get_display_safe_area()
+			var scr: Vector2i = DisplayServer.screen_get_size()
+			var k: float = 1.0 / maxf(Data.scale, 0.1)
+			$Main / MainContainer.add_theme_constant_override("margin_left", int(safe.position.x * k) + 16)
+			$Main / MainContainer.add_theme_constant_override("margin_right", int(maxi(scr.x - safe.end.x, 0) * k) + 16)
+			$Main / MainContainer.add_theme_constant_override("margin_bottom", int(maxi(scr.y - safe.end.y, 0) * k) + 16)
+		$Main / MainContainer.add_theme_constant_override("margin_top", 16 if Globals.platform != 2 else int(DisplayServer.get_display_safe_area().position.y / maxf(Data.scale, 0.1)) + 16)
 
 	available_windows = get_new_windows()
 

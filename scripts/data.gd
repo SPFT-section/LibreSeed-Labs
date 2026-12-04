@@ -57,7 +57,7 @@ func _init() -> void :
     elif OS.get_name() == "macOS":
         scale = 0.7
     elif OS.get_name() == "Android":
-        scale = snappedf(0.6 * DisplayServer.screen_get_scale(), 0.1)
+        scale = snappedf(clampf(DisplayServer.screen_get_dpi() / 160.0 * 0.55, 1.0, 2.2), 0.1)
         glow = false
     elif OS.get_name() == "iOS":
         scale = snappedf(0.6 * DisplayServer.screen_get_scale(), 0.1)
