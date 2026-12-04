@@ -7,9 +7,9 @@ const to_load: Array[String] = ["attributes", "connectors", "resources", "symbol
 
 # Mobile UI: content_scale_factor normalises the short screen side to ~443 px.
 # The value below is a user preference multiplier, not a density guess.
-const MOBILE_SCALE_REV: int = 3
-const MOBILE_SCALE_MIN: float = 0.8
-const MOBILE_SCALE_MAX: float = 1.3
+const MOBILE_SCALE_REV: int = 4
+const MOBILE_SCALE_MIN: float = 0.7
+const MOBILE_SCALE_MAX: float = 1.2
 
 var attributes: Dictionary
 var connectors: Dictionary
@@ -94,7 +94,7 @@ func _ready() -> void :
 
 
 func get_mobile_default_scale() -> float:
-    return 1.0
+    return 0.9
 
 
 func fix_mobile_scale() -> void :

@@ -298,12 +298,12 @@ func _apply_mobile_layout() -> void :
 	var w: float = maxf(280.0, vp.x - ml - mr)
 	var h: float = maxf(320.0, vp.y - mt - mb)
 	var short: float = minf(w, h)
-	var side: float = 8.0
-	var gap: float = 6.0 if w < 520.0 else 8.0
-	var button: float = clampf(short * 0.115, 44.0, 60.0)
-	var rail: float = clampf(button * 0.95, 46.0, 56.0)
-	var nav_h: float = button + 12.0
-	var tools_h: float = button + 12.0
+	var side: float = 6.0
+	var gap: float = 5.0 if w < 520.0 else 7.0
+	var button: float = clampf(short * 0.105, 40.0, 54.0)
+	var rail: float = clampf(button * 0.92, 42.0, 50.0)
+	var nav_h: float = button + 10.0
+	var tools_h: float = button + 10.0
 	var portrait: bool = h >= w
 	var tall: bool = h >= 560.0
 	var screen_w: float = button * 2.0 + gap + 20.0
@@ -327,29 +327,29 @@ func _apply_mobile_layout() -> void :
 	top.anchor_right = 0.0
 	top.anchor_bottom = 0.0
 	var right_reserve: float = maxf(screen_w, rail + 20.0)
-	var top_w: float = minf(clampf(w * 0.52, 170.0, 280.0), w - right_reserve - side * 2.0 - gap)
-	top_w = maxf(top_w, minf(190.0, w * 0.55))
+	var top_w: float = minf(clampf(w * 0.48, 160.0, 250.0), w - right_reserve - side * 2.0 - gap)
+	top_w = maxf(top_w, minf(175.0, w * 0.52))
 	top.position = Vector2(side, side)
 	top.custom_minimum_size = Vector2(top_w, 0)
 	top.size = Vector2(top_w, top.size.y)
 	top.add_theme_constant_override("separation", gap)
 
 	var storage: Control = top.get_node("StoragePanel")
-	storage.custom_minimum_size = Vector2(0, clampf(button * 0.92, 42.0, 58.0))
+	storage.custom_minimum_size = Vector2(0, clampf(button * 0.88, 38.0, 52.0))
 	var storage_icon: Control = storage.get_node("StorageContainer/TextureRect")
 	storage_icon.custom_minimum_size = Vector2(rail * 0.78, rail * 0.78)
 	var storage_info: Control = storage.get_node("StorageContainer/InfoContainer")
-	storage_info.get_node("Label").add_theme_font_size_override("font_size", int(clampf(button * 0.34, 14.0, 19.0)))
+	storage_info.get_node("Label").add_theme_font_size_override("font_size", int(clampf(button * 0.32, 13.0, 17.0)))
 	storage_info.get_node("ProgressBar").custom_minimum_size = Vector2(0, 5)
 
 	var currency: Control = top.get_node("Currency")
 	currency.add_theme_constant_override("separation", maxi(2, int(gap * 0.6)))
 	for item in currency.get_children():
 		if item is Control:
-			item.custom_minimum_size.y = clampf(button * 0.62, 30.0, 40.0)
+			item.custom_minimum_size.y = clampf(button * 0.58, 28.0, 36.0)
 	var rest: Control = top.get_node_or_null("RestPanel")
 	if rest != null:
-		rest.custom_minimum_size.y = clampf(button * 0.62, 30.0, 40.0)
+		rest.custom_minimum_size.y = clampf(button * 0.58, 28.0, 36.0)
 
 	var top_h: float = maxf(1.0, _visible_stack_height(top, gap))
 	top.size = Vector2(top_w, top_h)
